@@ -327,7 +327,7 @@
   .guide span .in { color: var(--ink); font-size: inherit; font-weight: 600; }
   .keys { flex: none; margin: 0; display: flex; gap: 4px; }
   kbd { display: inline-block; min-width: 22px; padding: 1px 7px 2px; border-radius: var(--r-sm); border: 1px solid var(--btn-line); border-bottom-width: 2px; background: var(--bg); color: var(--ink); font: inherit; font-size: var(--t-meta); font-weight: 600; text-align: center; line-height: 1.5; }
-  footer { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 16px; position: sticky; bottom: -24px; padding-bottom: 24px; margin-bottom: -24px; background: linear-gradient(transparent, var(--panel) 18px); }
+  footer { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 16px; position: sticky; bottom: -24px; padding-bottom: 24px; margin-bottom: -24px; background: linear-gradient(transparent, var(--chrome) 18px); }
   .ghost { height: 32px; padding: 0 14px; border-radius: var(--r-md); color: var(--ink); background: var(--ink-6); font-size: var(--t-body); font-weight: 600; }
   .ghost:hover { background: var(--btn-hover); }
   .pri { height: 32px; padding: 0 18px; border-radius: var(--r-md); background: var(--accent); color: var(--accent-ink); font-size: var(--t-body); font-weight: 600; box-shadow: var(--e1); }

@@ -136,6 +136,10 @@
     else if (e.key === 'l' || e.key === 'L') ui.toggleListening();
     else if (e.key === 'r' || e.key === 'R') settings.readingStyle = settings.readingStyle === 'arabic' ? 'translation' : 'arabic';
     else if (e.key === ',') ui.toggleSettings();
+    else if (e.key === '/') {
+      const box = document.querySelector<HTMLInputElement>('input[name="surah-search"]');
+      if (box) { e.preventDefault(); if (!settings.sidebar) ui.toggleSidebar(); queueMicrotask(() => box.focus()); }
+    }
     else if (e.key === 'Escape') {
       if (ui.settingsOpen) ui.closeSettings();
       else if (ui.fullscreen) ui.toggleFullscreen();
@@ -254,7 +258,7 @@
   .app { position: relative; display: flex; flex-direction: column; height: calc(var(--vh, 100vh) / var(--zoom, 1)); zoom: var(--zoom, 1); background: var(--chrome); }
   /* L-frame: the title bar and sidebar are one chrome surface; the canvas sits in it behind a single hairline */
   .body { flex: 1; min-height: 0; display: flex; position: relative; background: var(--chrome); }
-  .main { flex: 1; min-width: 0; display: flex; position: relative; background: var(--canvas); border-top: 1px solid var(--hair-2); border-left: 1px solid var(--hair-2); border-top-left-radius: var(--r-lg); overflow: hidden; }
+  .main { flex: 1; min-width: 0; display: flex; position: relative; background: var(--canvas); border-top: 1px solid var(--hair-2); border-left: 1px solid var(--hair-2); border-top-left-radius: var(--r-lg); overflow: hidden; margin-bottom: var(--dock, 0px); }
   :global(aside.closed) + .main { border-left: 0; border-top-left-radius: 0; }
   .pane { flex: 1; min-width: 0; display: flex; }
   .pane.gone { display: none; }

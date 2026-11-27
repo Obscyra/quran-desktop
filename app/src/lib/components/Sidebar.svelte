@@ -117,15 +117,17 @@
     return ch && Number(m[2]) >= 1 && Number(m[2]) <= ch.verses_count ? { ch, verse: Number(m[2]) } : null;
   });
 
+  // forgiving match: "ar rahman", "arrahman" and "Ar-Rahman" are the same; Arabic ignores diacritics
+  const fold = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[^\p{L}\p{N}]/gu, '');
   const shown = $derived.by(() => {
-    const q = query.trim().toLowerCase();
+    const q = fold(query);
     if (!q || ref) return player.chapters;
     return player.chapters.filter(
       (c) =>
-        String(c.id) === q ||
-        c.name_simple.toLowerCase().includes(q) ||
-        c.translated_name.name.toLowerCase().includes(q) ||
-        c.name_arabic.includes(q)
+        String(c.id) === query.trim() ||
+        fold(c.name_simple).includes(q) ||
+        fold(c.translated_name.name).includes(q) ||
+        fold(c.name_arabic).includes(q)
     );
   });
 

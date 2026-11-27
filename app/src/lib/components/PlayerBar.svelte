@@ -27,7 +27,7 @@
     volTimer = window.setTimeout(() => (volShow = false), 1200);
   }
 
-  const shown = $derived(ui.listening || settings.playerBar !== 'demand');
+  const shown = $derived(!ui.settingsOpen && (ui.listening || settings.playerBar !== 'demand')); // Settings has no player bar
 
   // "Show on hover": the bar floats over the bottom edge of the page and slides up while the mouse is
   // there (or a control in it has the keyboard); it also shows for a moment when listening starts.
@@ -69,6 +69,18 @@
     const ro = new ResizeObserver(sync);
     ro.observe(main);
     return () => ro.disconnect();
+  });
+  // docked: the bar is a full-width strip under the reading column (not the sidebar); reserve its height there
+  const dock = $derived(shown && !float);
+  $effect(() => {
+    if (!dock || !bar) return;
+    const app = document.querySelector<HTMLElement>('.app');
+    if (!app) return;
+    const sync = () => app.style.setProperty('--dock', bar!.offsetHeight + 'px');
+    sync();
+    const ro = new ResizeObserver(sync);
+    ro.observe(bar);
+    return () => { ro.disconnect(); app.style.removeProperty('--dock'); };
   });
   $effect(() => {
     ui.barOver = float && open;
@@ -161,8 +173,9 @@
 
 <footer
   class:float
+  class:dock
   class:closed={!open}
-  class:tight={mainW !== null && mainW < 790}
+  class:tight={mainW !== null && mainW < 860}
   class:slim={mainW !== null && mainW < 470}
   inert={!open}
   aria-label="Listening"
@@ -265,15 +278,16 @@
 <style>
   /* the player is a capsule over the chrome surface; hover-mode and closed both sit over the bottom edge */
   footer {
-    flex: none; align-self: center; width: min(calc(920px / var(--zoom, 1)), calc(var(--mW, 100%) - 32px)); margin: 0 0 16px var(--mL, 0px); box-sizing: border-box;
-    display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr); align-items: center; gap: 8px 24px;
-    padding: 8px 14px; min-height: 60px; background: var(--chrome); border: 1px solid var(--hair); border-radius: var(--r-lg); box-shadow: var(--e2);
+    flex: none; align-self: center; width: min(calc(1040px / var(--zoom, 1)), calc(var(--mW, 100%) - 32px)); margin: 12px 0 16px var(--mL, 0px); box-sizing: border-box;
+    display: grid; grid-template-columns: minmax(0, 1fr) 264px minmax(0, 1fr); align-items: center; gap: 8px 24px;
+    padding: 10px 16px; min-height: 68px; background: var(--chrome); border: 1px solid var(--hair); border-radius: var(--r-lg); box-shadow: var(--e2);
     user-select: none; -webkit-user-select: none; z-index: 30;
     transition: transform 0.5s var(--ease), opacity 0.35s var(--ease);
     will-change: transform;
   }
   /* Closed, the bar leaves the layout at once (the page above it reflows one time) and slides out over the
      bottom edge. Animating its height instead made the page refit on every frame, which stuttered. */
+  footer.dock { position: absolute; left: var(--mL, 0px); right: 0; bottom: 0; width: auto; margin: 0; align-self: auto; border-radius: 0; border-width: 1px 0 0; box-shadow: none; padding-block: 6px 10px; padding-inline: max(16px, calc((var(--mW, 100%) - 1040px / var(--zoom, 1)) / 2)); }
   footer.float, footer.closed { position: absolute; bottom: 16px; margin: 0; transform: translateX(-50%); left: calc(var(--mL, 0px) + var(--mW, 100%) / 2); }
   footer.closed { transform: translate(-50%, calc(100% + 32px)); opacity: 0; pointer-events: none; }
   .zone { position: absolute; inset: auto 0 0 0; height: 44px; z-index: 29; display: flex; justify-content: center; align-items: flex-end; }
@@ -293,14 +307,14 @@
   .dl svg.spin { animation: spin 0.9s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
 
-  .now { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+  .now { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
   .np { display: flex; align-items: baseline; gap: 8px; text-align: left; border-radius: var(--r-sm); margin: 0 -4px; padding: 1px 4px; min-width: 0; }
   .np:hover { background: color-mix(in oklab, var(--ink) 8%, transparent); }
-  .np b { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .vs { font-size: 12.5px; color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .np b { font-size: 15.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .vs { font-size: 13.5px; color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .vs i { font-style: normal; color: var(--muted); margin-left: 3px; }
 
-  .btns { display: flex; align-items: center; justify-content: center; gap: 16px; }
+  .btns { grid-column: 1 / -1; grid-row: 1; justify-self: center; display: flex; align-items: center; justify-content: center; gap: 16px; }
   .ctl { width: 40px; height: 40px; border-radius: var(--r-sm); display: grid; place-items: center; color: var(--muted); background: transparent; border: 0; transition: background-color 0.15s, color 0.15s, transform 0.2s var(--ease); }
   .ctl:disabled { opacity: 0.35; pointer-events: auto; cursor: not-allowed; }
   .ctl:hover:not(:disabled) { background: var(--ink-6); color: var(--ink); }
@@ -317,7 +331,7 @@
   .bar i::after { content: ''; position: absolute; right: -6px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 30%, transparent); transform: scale(0); transition: transform 0.2s var(--ease); }
   .bar:hover i::after, .bar:focus-visible i::after { transform: scale(1); }
 
-  .tools { display: flex; justify-content: flex-end; align-items: center; gap: 12px; min-width: max-content; }
+  .tools { grid-column: 3; grid-row: 1; display: flex; justify-content: flex-end; align-items: center; gap: 12px; min-width: max-content; }
   .chip { height: 40px; min-width: 40px; padding: 0 8px; border-radius: var(--r-sm); color: var(--muted); font-size: 12.5px; font-weight: 600; background: transparent; border: 0; transition: background-color 0.15s, color 0.15s; font-variant-numeric: tabular-nums; }
   .chip:hover:not(:disabled) { background: var(--ink-6); color: var(--ink); }
   .chip:disabled { opacity: 0.5; }

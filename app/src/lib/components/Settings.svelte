@@ -914,6 +914,7 @@
           <dt>L</dt><dd>Show or hide the listening bar</dd>
           <dt>B</dt><dd>Show or hide the surah list</dd>
           <dt>F</dt><dd>Full screen</dd>
+          <dt>/</dt><dd>Search surahs, or type a verse like 55:13</dd>
           <dt>,</dt><dd>Settings</dd>
           <dt>Esc</dt><dd>Close a menu or leave Settings</dd>
         </dl>

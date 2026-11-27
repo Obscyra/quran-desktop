@@ -71,7 +71,7 @@
 <svelte:window onpointerdown={(e) => open && !(e.target as HTMLElement).closest('.rp-pop, .rp-btn') && (open = false)} onresize={() => (open = false)} />
 
 <button class="rp-btn" class:compact bind:this={btn} onclick={toggle} aria-haspopup="listbox" aria-expanded={open} aria-label="Reciter: {current?.name ?? 'choose'}">
-  <Qari r={current} size={compact ? 20 : 28} />
+  <Qari r={current} size={compact ? 22 : 28} />
   <span class="nm">{current?.name ?? 'Reciter'}</span>
   <svg class="chev" aria-hidden="true" viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5 6 8l3.5-3.5" /></svg>
 </button>
@@ -108,7 +108,7 @@
 <style>
   .rp-btn { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; height: 38px; padding: 0 12px 0 5px; border-radius: var(--r-md); background: var(--btn); border: 1px solid var(--btn-line); color: var(--ink); font-size: var(--t-body); font-weight: 500; transition: background-color 0.15s; }
   .rp-btn:hover { background: var(--btn-hover); }
-  .rp-btn.compact { height: 28px; padding: 0 6px 0 3px; background: transparent; border-color: transparent; color: var(--muted); font-size: var(--t-meta); margin-left: -6px; }
+  .rp-btn.compact { height: 30px; padding: 0 6px 0 3px; background: transparent; border-color: transparent; color: var(--muted); font-size: 14px; margin-left: -6px; }
   .rp-btn.compact:hover { color: var(--ink); background: color-mix(in oklab, var(--ink) 8%, transparent); }
   .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
   .chev { flex: none; opacity: 0.6; }
